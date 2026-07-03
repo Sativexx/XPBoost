@@ -1,0 +1,137 @@
+# =========================================
+#  XPBoost Configuration
+# =========================================
+# DO NOT edit config-version - used to auto-migrate outdated configs on startup.
+config-version: 1
+
+# "prefix" and every "messages" string accept legacy codes (&a), hex (&#ff00ff),
+# or MiniMessage tags (<gradient:...>), mixed freely. Reference:
+# https://docs.advntr.dev/minimessage/format.html
+
+# Prepended to every message. Leave empty ("") for none.
+prefix: "<gradient:#7db9ff:#a06bff>[XPBoost]</gradient> "
+
+# =========================================
+#  Boost Tiers
+# =========================================
+# Add/rename/remove tiers freely - read fresh at startup/reload. Tier name is
+# what players type: "/xpboost small". Anything over max-multiplier gets capped.
+boosts:
+  small:
+    multiplier: 1.5
+    duration-seconds: 3600     # 1 hour
+  medium:
+    multiplier: 2.0
+    duration-seconds: 1800     # 30 minutes
+  large:
+    multiplier: 5.0
+    duration-seconds: 300      # 5 minutes
+
+# Hard ceiling on any multiplier ever applied (tier, /xpboost set, or saved
+# disk state) - guards against typos like "150" instead of "1.5". Can never
+# exceed 10.0 (hard-coded). Lowering + /xpboost reload retroactively re-caps
+# everything already active/paused, including offline players.
+max-multiplier: 5.0
+
+# Seconds between uses of the activation command (self or others) - guards
+# against double-taps/macros/lag, not related to boost duration itself. 0 =
+# disabled. xpboost.cooldown.bypass and /xpboost set always skip it.
+cooldown-seconds: 5
+
+# One-time warning "seconds-before-expiry" before a boost runs out.
+warning:
+  enabled: true
+  seconds-before-expiry: 60
+  chat-enabled: true
+  title-enabled: true
+  title-fade-in: 10   # ticks, 20 = 1s
+  title-stay: 40
+  title-fade-out: 10
+
+# Vanilla splits large XP drops into several orb entities (server cost per
+# orb). enabled = spawn one orb per kill instead. merge-radius = periodically
+# combine nearby orbs from any source within this many blocks (0 = off).
+# merge-interval-ticks = how often that pass runs (20 = 1s).
+stack-orbs:
+  enabled: true
+  merge-radius: 4.0
+  merge-interval-ticks: 100   # 5 seconds
+
+# Sweeps boosts.yml of stale entries: expired-but-uncleaned active boosts
+# (safety net) and paused boosts (logged-off players) unseen for
+# max-paused-age-days (0 = keep paused boosts indefinitely).
+cache-purge:
+  enabled: true
+  interval-hours: 24
+  max-paused-age-days: 30
+
+# Checks Modrinth once on startup for a newer release. notify-ops-on-join
+# pings players with xpboost.update.notify (default: op) when one's found.
+update-checker:
+  enabled: true
+  notify-ops-on-join: true
+# =========================================
+#  Vouchers
+# =========================================
+# Physical, giveable items redeemable for a boost. /xpboost voucher <tier> [player]
+# stamps the chosen tier's multiplier/duration onto the item itself, so it still
+# works correctly even if that tier is later renamed or removed from "boosts:".
+voucher:
+  material: EXPERIENCE_BOTTLE
+  glow: true   # purely cosmetic - gives the item an enchant-style shimmer
+  name: "<gradient:#7db9ff:#a06bff><bold>XP Boost Voucher</bold></gradient>"
+  lore:
+    - "&7Temporarily boost your XP by &e%multiplier%x &7for &e%duration%&7."
+    - "&aRight click to redeem!"
+# =========================================
+#  Messages
+# =========================================
+# %placeholder% values are substituted (and escaped) before colors are parsed.
+messages:
+  boost-activated: "&aYour XP boost of &e%multiplier%x &ahas been activated for &e%duration%&a!"
+  boost-activated-other: "&a%player% now has an XP boost of &e%multiplier%x &afor &e%duration%&a!"
+  boost-received: "&a%sender% has given you an XP boost of &e%multiplier%x &afor &e%duration%&a!"
+  boost-expired: "&cYour XP boost has expired."
+  boost-cleared: "&cYour XP boost has been cleared."
+  boost-cleared-other: "&aCleared XP boost for &e%player%&a."
+  no-active-boost: "&cYou do not have an active XP boost."
+  invalid-tier: "&cInvalid boost tier. Available tiers: %tiers%"
+  invalid-time: "&cInvalid time - use a number of seconds, or shorthand like 30s, 10m, 1h30m."
+  player-not-found: "&cPlayer not found."
+  no-permission: "&cYou do not have permission to do this."
+  console-must-specify-player: "&cConsole must specify a player name."
+  reload-success: "&aXPBoost configuration reloaded."
+  boost-info: "&aActive boost: &e%multiplier%x &awith &e%time%&a remaining."
+  cooldown-active: "&cYou must wait &e%time% &cbefore using this command again."
+  usage-set: "&cUsage: /xpboost set <player> <tier> <time> &7(time: seconds, or shorthand like 30s, 10m, 1h30m)"
+  force-set-confirmation: "&aForce-set &e%player%&a's XP boost to &e%multiplier%x &afor &e%duration%&a."
+  # Stacking ("/xpboost <tier>" only - "/xpboost set" always bypasses)
+  boost-blocked-stacking: "&cYou already have an active &e%multiplier%x &cboost! Wait for it to expire."
+  boost-blocked-stacking-other: "&c%player% already has an active &e%multiplier%x &cboost! Wait for it to expire."
+  boost-stacked: "&aYour &e%multiplier%x &aXP boost was extended by &e%duration%&a! &7(%time% remaining)"
+  boost-stacked-other: "&a%player%'s &e%multiplier%x &aXP boost was extended by &e%duration%&a! &7(%time% remaining)"
+  # Expiry warning
+  boost-warning-chat: "&e⏳ Your &6%multiplier%x &eXP boost expires in &6%time%&e!"
+  boost-warning-title: "<gradient:#ffcc00:#ff5500><bold>⏳ Boost Expiring!</bold></gradient>"
+  boost-warning-subtitle: "&e%multiplier%x &7ends in &e%time%"
+  # Voucher messages
+  voucher-given: "&aGave yourself an XP boost voucher (&e%multiplier%x &afor &e%duration%&a)."
+  voucher-given-other: "&aGave &e%player% &aan XP boost voucher (&e%multiplier%x &afor &e%duration%&a)."
+  voucher-received: "&a%sender% &agave you an XP boost voucher! Right-click it to redeem."
+  voucher-already-redeemed: "&cThis voucher has already been redeemed."
+  voucher-invalid: "&cThis voucher is invalid or corrupted."
+  usage-voucher: "&cUsage: /xpboost voucher <tier> [player]"
+  help-voucher: "&e/xpboost voucher <tier> [player] &7- give an XP boost voucher"
+  # Update checker
+  update-available: "&eA new version of XPBoost is available: &6%latest% &e(you're on &6%current%&e). &7%url%"
+  # /xpboost help menu
+  help-header: "<gradient:#7db9ff:#a06bff><bold>--- XPBoost ---</bold></gradient>"
+  help-tier: "&e/xpboost <tier> [player] &7- activate a boost tier"
+  help-info: "&e/xpboost info [player] &7- check active boost"
+  help-clear: "&e/xpboost clear [player] &7- clear a boost"
+  help-list: "&e/xpboost list &7- list available tiers"
+  help-reload: "&e/xpboost reload &7- reload config.yml"
+  help-set: "&e/xpboost set <player> <tier> <time> &7- force-set a boost, bypassing cooldown"
+  # /xpboost list
+  list-header: "&6--- Available XP Boost Tiers ---"
+  list-entry: "&e%tier% &7- &f%multiplier%x &7for &f%duration%"

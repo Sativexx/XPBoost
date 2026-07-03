@@ -1,0 +1,47 @@
+name: XPBoost
+version: '1.0.0'
+main: com.sativexx.xpboost.XPBoostPlugin
+api-version: '1.20'
+author: Sativexx
+description: Boosts XP gained from mob kills. Multiplier tiers and durations are configurable via config.yml.
+softdepend: [PlaceholderAPI]
+
+commands:
+  xpboost:
+    description: Manage XP boosts
+    usage: /<command> <tier|list|clear|info|reload|set|voucher> [player]
+    aliases: [xpb]
+
+permissions:
+  xpboost.use:
+    description: Allows using /xpboost to boost yourself
+    default: true
+  xpboost.others:
+    description: Allows setting/clearing XP boosts for other players
+    default: op
+  xpboost.reload:
+    description: Allows reloading the XPBoost configuration
+    default: op
+  xpboost.cooldown.bypass:
+    description: Exempts a player from the /xpboost activation command cooldown
+    default: op
+  xpboost.set:
+    description: Allows force-setting a player's XP boost with a custom duration, bypassing cooldown
+    default: op
+  xpboost.update.notify:
+    description: Notified on join when a new XPBoost version is available
+    default: op
+xpboost.voucher:
+  description: Allows giving XP boost vouchers
+  default: op
+  xpboost.admin:
+    description: Grants all XPBoost permissions
+    default: op
+    children:
+      xpboost.use: true
+      xpboost.others: true
+      xpboost.reload: true
+      xpboost.cooldown.bypass: true
+      xpboost.set: true
+      xpboost.update.notify: true
+      xpboost.voucher: true

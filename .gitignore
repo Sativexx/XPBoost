@@ -1,0 +1,16 @@
+# IDE Settings
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+
+# Build/Target folders
+.gradle/
+build/
+target/
+bin/
+
+# Temporary files
+*.log
+*.tmp
